@@ -5,4 +5,3 @@ export { Stat } from './Stat';
 export { Badge, Table, TableHeader, Th, Td, Tr } from './Table';
 export { DateRangeFilter, DEFAULT_DATE_RANGE } from './DateRangeFilter';
 export { CategorySelect } from './CategorySelect';
-export { MoneyStack } from './MoneyStack';

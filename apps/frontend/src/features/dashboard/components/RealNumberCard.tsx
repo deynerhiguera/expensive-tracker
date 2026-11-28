@@ -1,6 +1,6 @@
 import React from 'react';
 import { Target } from 'lucide-react';
-import { formatCop, formatUsd } from '../../../utils/format';
+import { formatCurrency } from '../../../utils/format';
 
 interface RealNumberCardProps {
   income: number;
@@ -22,7 +22,7 @@ const Row: React.FC<{ label: string; value: number; sign?: string }> = ({
       {label}
     </span>
     <span className="tabular-nums text-zinc-900 font-medium whitespace-nowrap">
-      {formatCop(value)}
+      {formatCurrency(value)}
     </span>
   </div>
 );
@@ -54,10 +54,7 @@ export const RealNumberCard: React.FC<RealNumberCardProps> = ({
             <span className="mono text-[10px] text-zinc-400">· {rangeLabel}</span>
           </div>
           <div className={`mono text-5xl font-bold tabular-nums tracking-tight mt-1.5 ${tone.text}`}>
-            {formatCop(left)}
-          </div>
-          <div className="mono text-sm text-zinc-500 tabular-nums mt-1">
-            {formatUsd(left)}
+            {formatCurrency(left)}
           </div>
           <span className={`inline-flex items-center gap-1 mono text-[11px] px-2 py-0.5 rounded mt-2 ${tone.soft}`}>
             <Target size={11} />
@@ -72,7 +69,7 @@ export const RealNumberCard: React.FC<RealNumberCardProps> = ({
           <div className="border-t border-zinc-100 pt-1.5 flex items-baseline justify-between gap-6">
             <span className="text-zinc-700 font-semibold">= your real number</span>
             <span className={`tabular-nums font-semibold whitespace-nowrap ${tone.text}`}>
-              {formatCop(left)}
+              {formatCurrency(left)}
             </span>
           </div>
         </div>

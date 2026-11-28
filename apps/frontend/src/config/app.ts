@@ -5,12 +5,11 @@ const env = import.meta.env;
 
 export const IS_DEMO = env.MODE === 'demo';
 
-// COP → USD conversion used for the "≈ US$" hints. Override with
+// Initial COP per USD rate, used until one is set in Settings. Override with
 // VITE_COP_PER_USD (demo mode sets it from currency.copPerUsd).
-const DEFAULT_COP_PER_USD = 3647;
 const parsedRate = Number(env.VITE_COP_PER_USD);
-export const COP_PER_USD =
-  Number.isFinite(parsedRate) && parsedRate > 0 ? parsedRate : DEFAULT_COP_PER_USD;
+export const DEFAULT_COP_PER_USD =
+  Number.isFinite(parsedRate) && parsedRate > 0 ? parsedRate : 3647;
 
 export const PROFILE = {
   displayName: (env.VITE_PROFILE_NAME as string | undefined) || 'test-user',

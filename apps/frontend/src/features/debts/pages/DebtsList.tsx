@@ -4,7 +4,7 @@ import { Card, Button, Badge, Stat } from '../../../components/ui';
 import { AddDebtModal } from '../../../components/modals/AddDebtModal';
 import { useDebtsStore } from '../../../stores/debtsStore';
 import type { Debt, Installment } from '../../../services/debtsService';
-import { formatCurrency } from '../../../utils/format';
+import { formatCompact, formatCurrency } from '../../../utils/format';
 
 // ── Date helpers ──
 const startOfToday = (): Date => {
@@ -27,10 +27,6 @@ const monthLabel = (period: string): string => {
     .toLocaleDateString('es-CO', { month: 'short', year: '2-digit' })
     .replace('.', '');
 };
-
-// Compact currency for the tight month cells: 711333 → "711k".
-const compact = (n: number): string =>
-  n >= 1000 ? `${Math.round(n / 1000)}k` : String(n);
 
 interface DebtStats {
   total: number;
@@ -309,7 +305,7 @@ const DebtCard: React.FC<{
                     {monthLabel(inst.period)}
                   </span>
                   <span className="text-[9px] tabular-nums opacity-70">
-                    {compact(inst.amount)}
+                    {formatCompact(inst.amount)}
                   </span>
                   {inst.paid ? (
                     <Check size={11} />

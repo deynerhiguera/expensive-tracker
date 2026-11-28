@@ -1,5 +1,4 @@
 import React from 'react';
-import { splitCurrency } from '../../utils/format';
 
 interface StatProps {
   label: string;
@@ -30,7 +29,6 @@ export const Stat: React.FC<StatProps> = ({
   accent = 'violet',
 }) => {
   const a = accentMap[accent];
-  const { cop, usd } = splitCurrency(value);
   return (
     <div className="relative bg-white border border-zinc-200 rounded-lg p-4 overflow-hidden">
       <div className={`absolute left-0 top-0 bottom-0 w-1 ${a.bar}`} />
@@ -40,13 +38,8 @@ export const Stat: React.FC<StatProps> = ({
             {label}
           </div>
           <div className="mono text-2xl font-semibold text-zinc-900 mt-1 truncate tabular-nums">
-            {cop}
+            {value}
           </div>
-          {usd && (
-            <div className="mono text-[11px] text-zinc-500 tabular-nums truncate">
-              {usd}
-            </div>
-          )}
           {hint && (
             <div className="mono text-[11px] text-zinc-500 mt-1">{hint}</div>
           )}

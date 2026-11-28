@@ -27,7 +27,6 @@ import {
   Tr,
   DateRangeFilter,
   DEFAULT_DATE_RANGE,
-  MoneyStack,
 } from '../../../components/ui';
 import { MiniBars } from '../../../components/charts';
 import { PendingQueue } from '../components/PendingQueue';
@@ -38,7 +37,7 @@ import { useDebtsStore } from '../../../stores/debtsStore';
 import { AddExpenseModal } from '../../../components/modals/AddExpenseModal';
 import { useAnalyticsStore } from '../../../stores/analyticsStore';
 import { useExpenseStore } from '../../../stores/expenseStore';
-import { formatCop, formatCurrency, formatDate } from '../../../utils/format';
+import { formatCompact, formatCurrency, formatDate } from '../../../utils/format';
 import {
   presetToRange,
   rangeContains,
@@ -317,7 +316,7 @@ export const Dashboard: React.FC = () => {
         <Stat
           label="expenses"
           value={formatCurrency(totalExpenses)}
-          hint={`${inRange.length} tx · unpaid ${formatCop(unpaidTotal)}`}
+          hint={`${inRange.length} tx · unpaid ${formatCurrency(unpaidTotal)}`}
           accent="rose"
           icon={<TrendingDown size={16} />}
         />
@@ -333,8 +332,8 @@ export const Dashboard: React.FC = () => {
           value={formatCurrency(balance)}
           hint={
             balance >= 0
-              ? `pending ${formatCop(unpaidTotal)}`
-              : `overspending · ${formatCop(Math.abs(balance))}`
+              ? `pending ${formatCurrency(unpaidTotal)}`
+              : `overspending · ${formatCurrency(Math.abs(balance))}`
           }
           accent={balance >= 0 ? 'violet' : 'amber'}
           icon={<TrendingUp size={16} />}
@@ -538,7 +537,7 @@ const ExpensesView: React.FC<{
             total
           </div>
           <div className="mono text-2xl font-bold text-zinc-900 tabular-nums mt-0.5">
-            <MoneyStack amount={grandTotal} />
+            {formatCurrency(grandTotal)}
           </div>
         </div>
         <div className="flex items-center gap-4 mono text-[11px]">
@@ -660,7 +659,7 @@ const DebtsView: React.FC<{ debts: DebtItem[] }> = ({ debts }) => {
             remaining
           </div>
           <div className="mono text-2xl font-bold text-amber-600 tabular-nums mt-0.5">
-            <MoneyStack amount={totalRemaining} />
+            {formatCurrency(totalRemaining)}
           </div>
         </div>
         <div className="flex items-center gap-1.5 mono text-[11px] text-zinc-500">
@@ -783,7 +782,7 @@ const TrendView: React.FC<{ data: MonthlyTotal[] }> = ({ data }) => {
               net >= 0 ? 'text-zinc-900' : 'text-rose-600'
             }`}
           >
-            <MoneyStack amount={net} />
+            {formatCurrency(net)}
           </div>
         </div>
         <div className="flex items-center gap-4 mono text-[11px]">
@@ -819,7 +818,7 @@ const TrendView: React.FC<{ data: MonthlyTotal[] }> = ({ data }) => {
               tick={{ fontSize: 10, fill: '#71717a', fontFamily: 'monospace' }}
               tickLine={false}
               axisLine={false}
-              tickFormatter={(v: number) => `$${(v / 1000).toFixed(0)}k`}
+              tickFormatter={(v: number) => `$${formatCompact(v)}`}
             />
             <Tooltip
               content={<TrendTooltip />}
@@ -966,7 +965,7 @@ const BalanceView: React.FC<{ data: BalancePoint[] }> = ({ data }) => {
               tick={{ fontSize: 10, fill: '#71717a', fontFamily: 'monospace' }}
               tickLine={false}
               axisLine={false}
-              tickFormatter={(v: number) => `$${(v / 1000).toFixed(0)}k`}
+              tickFormatter={(v: number) => `$${formatCompact(v)}`}
             />
             <Tooltip
               content={<BalanceTooltip />}

@@ -1,6 +1,7 @@
-import { COP_PER_USD } from '../config/app';
+import { DEFAULT_COP_PER_USD } from '../config/app';
+import { usePreferencesStore } from '../stores/preferencesStore';
 
-const COP_FORMATTER =new Intl.NumberFormat('es-CO', {
+const COP_FORMATTER = new Intl.NumberFormat('es-CO', {
   style: 'currency',
   currency: 'COP',
   minimumFractionDigits: 0,
@@ -12,33 +13,36 @@ const PLAIN_FORMATTER = new Intl.NumberFormat('es-CO', {
   maximumFractionDigits: 0,
 });
 
-// "$ 1.250.000"
-export const formatCop = (amount: number): string =>
-  COP_FORMATTER.format(amount);
+const USD_FORMATTER = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+});
 
-// "US$ 310" — approximate, using the fixed rate from config/app.ts.
-export const formatUsd = (copAmount: number): string => {
-  const usd = Math.round(copAmount / COP_PER_USD);
-  return `${usd < 0 ? '-' : ''}US$ ${PLAIN_FORMATTER.format(Math.abs(usd))}`;
+// Amounts are always stored in COP; USD mode converts them for display only,
+// using the rate set in Settings.
+const toDisplayAmount = (copAmount: number) => {
+  const { currency, copPerUsd } = usePreferencesStore.getState();
+  const isUsd = currency === 'USD';
+  const value = isUsd
+    ? Math.round(copAmount / (copPerUsd ?? DEFAULT_COP_PER_USD))
+    : copAmount;
+  return { isUsd, value };
 };
 
-const USD_SEPARATOR = ' ';
+// COP mode: "$ 1.250.000" · USD mode: "$ 343"
+export const formatCurrency = (copAmount: number): string => {
+  const { isUsd, value } = toDisplayAmount(copAmount);
+  if (!isUsd) return COP_FORMATTER.format(value);
+  return `${value < 0 ? '-' : ''}$ ${USD_FORMATTER.format(Math.abs(value))}`;
+};
 
-// "$ 1.250.000 US$ 310"
-export const formatCurrency = (amount: number): string =>
-  `${formatCop(amount)}${USD_SEPARATOR}${formatUsd(amount)}`;
-
-// Splits a formatCurrency() string into its COP and USD parts, for places
-// that show them on separate lines (e.g. the big stat tiles).
-export const splitCurrency = (
-  value: string,
-): { cop: string; usd: string | null } => {
-  const i = value.lastIndexOf(USD_SEPARATOR + 'US$');
-  if (i === -1) return { cop: value, usd: null };
-  return {
-    cop: value.slice(0, i),
-    usd: value.slice(i + USD_SEPARATOR.length),
-  };
+// For tight spaces: 711333 → "711k". Small values stay whole.
+export const formatCompact = (copAmount: number): string => {
+  const { isUsd, value } = toDisplayAmount(copAmount);
+  const abs = Math.abs(value);
+  if (abs < 1000) return String(Math.round(value));
+  const decimals = isUsd && abs < 10000 ? 1 : 0;
+  return `${Number((value / 1000).toFixed(decimals))}k`;
 };
 
 export const formatNumber = (amount: number): string =>

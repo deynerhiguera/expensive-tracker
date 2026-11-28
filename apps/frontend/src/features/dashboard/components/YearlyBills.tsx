@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { CalendarClock } from 'lucide-react';
 import { Card } from '../../../components/ui';
 import type { Expense } from '../../../types';
-import { formatCop, formatDate, formatUsd } from '../../../utils/format';
+import { formatCurrency, formatDate } from '../../../utils/format';
 
 // Months left to save, counting the current month and the due month
 // (Nov → Dec = 2). Overdue or due this month → 1.
@@ -46,7 +46,7 @@ export const YearlyBills: React.FC<{ expenses: Expense[]; className?: string }> 
       title="// yearly bills"
       subtitle={
         bills.length
-          ? `set aside ${formatCop(totalPerMonth)}/mo`
+          ? `set aside ${formatCurrency(totalPerMonth)}/mo`
           : 'mark an expense as yearly to plan for it'
       }
       noPadding
@@ -73,10 +73,7 @@ export const YearlyBills: React.FC<{ expenses: Expense[]; className?: string }> 
                 </div>
                 <div className="text-right shrink-0">
                   <div className="mono text-sm font-semibold text-zinc-900 tabular-nums">
-                    {formatCop(b.amount)}
-                  </div>
-                  <div className="mono text-[10px] text-zinc-400 tabular-nums">
-                    {formatUsd(b.amount)}
+                    {formatCurrency(b.amount)}
                   </div>
                 </div>
               </div>
@@ -84,7 +81,7 @@ export const YearlyBills: React.FC<{ expenses: Expense[]; className?: string }> 
                 className="mt-2 mono text-[11px] px-2 py-1 rounded inline-flex items-center gap-1"
                 style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-strong)' }}
               >
-                save <span className="font-semibold tabular-nums">{formatCop(b.perMonth)}</span>
+                save <span className="font-semibold tabular-nums">{formatCurrency(b.perMonth)}</span>
                 per month · {b.months} {b.months === 1 ? 'month' : 'months'} left
               </div>
             </li>

@@ -14,6 +14,7 @@ import {
   Sun,
   Moon,
   LogOut,
+  DollarSign,
 } from 'lucide-react';
 import { Card, Button, Badge, Input } from '../../../components/ui';
 import { expensesService } from '../../../services/expensesService';
@@ -27,6 +28,8 @@ import {
   findPreset,
   findIcon,
 } from '../../../lib/preferences';
+import { DEFAULT_COP_PER_USD } from '../../../config/app';
+import { formatAmountInput, parseAmountInput } from '../../../utils/format';
 
 export const Settings: React.FC = () => {
   const [copied, setCopied] = useState(false);
@@ -44,6 +47,14 @@ export const Settings: React.FC = () => {
   const setAccentKey = usePreferencesStore((s) => s.setAccentKey);
   const setDarkMode = usePreferencesStore((s) => s.setDarkMode);
   const resetPrefs = usePreferencesStore((s) => s.reset);
+
+  const currency = usePreferencesStore((s) => s.currency);
+  const copPerUsd =
+    usePreferencesStore((s) => s.copPerUsd) ?? DEFAULT_COP_PER_USD;
+  const setCurrency = usePreferencesStore((s) => s.setCurrency);
+  const setCopPerUsd = usePreferencesStore((s) => s.setCopPerUsd);
+  // null while the rate input isn't being edited
+  const [rateDraft, setRateDraft] = useState<string | null>(null);
 
   const authUser = useAuthStore((s) => s.user);
   const authLogout = useAuthStore((s) => s.logout);
@@ -113,6 +124,13 @@ export const Settings: React.FC = () => {
       setTimeout(() => setSavedFlash(false), 1400);
     }
     setEditingName(false);
+  };
+
+  const commitRate = () => {
+    if (rateDraft === null) return;
+    const rate = parseAmountInput(rateDraft);
+    if (rate > 0) setCopPerUsd(rate);
+    setRateDraft(null);
   };
 
   const initials = (name: string) => {
@@ -455,6 +473,59 @@ export const Settings: React.FC = () => {
         </div>
       </Card>
 
+      {/* Currency */}
+      <Card title="// currency" subtitle="how amounts are displayed">
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-2">
+            {(
+              [
+                { code: 'COP', hint: 'colombian pesos' },
+                { code: 'USD', hint: 'us dollars' },
+              ] as const
+            ).map((option) => {
+              const active = option.code === currency;
+              return (
+                <button
+                  key={option.code}
+                  onClick={() => setCurrency(option.code)}
+                  aria-pressed={active}
+                  className={`mono flex items-center gap-3 p-3 rounded-md border transition-all ${
+                    active
+                      ? 'border-zinc-900 dark:border-zinc-100 bg-zinc-50 dark:bg-zinc-900'
+                      : 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 hover:bg-zinc-50 dark:hover:bg-zinc-900/50'
+                  }`}
+                >
+                  <DollarSign size={14} className="text-zinc-500" />
+                  <div className="flex-1 text-left">
+                    <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                      {option.code}
+                    </div>
+                    <div className="text-[10px] text-zinc-500">{option.hint}</div>
+                  </div>
+                  {active && (
+                    <Check size={13} className="text-zinc-900 dark:text-zinc-100" strokeWidth={2.5} />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          <Input
+            label="exchange rate (COP per 1 USD)"
+            inputMode="numeric"
+            value={rateDraft ?? formatAmountInput(String(Math.round(copPerUsd)))}
+            onChange={(e) => setRateDraft(formatAmountInput(e.target.value))}
+            onBlur={commitRate}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') commitRate();
+              if (e.key === 'Escape') setRateDraft(null);
+            }}
+          />
+          <div className="mono text-[10px] text-zinc-400">
+            amounts are entered and stored in COP · USD mode converts them for display
+          </div>
+        </div>
+      </Card>
+
       {/* API / Backend */}
       <Card
         title="// backend"
@@ -571,7 +642,7 @@ export const Settings: React.FC = () => {
           <KV label="charts" value="recharts 3" />
           <KV label="backend" value="NestJS 11" />
           <KV label="database" value="MongoDB Atlas" />
-          <KV label="currency" value="COP · es-CO" />
+          <KV label="currency" value={currency} />
           <KV label="timezone" value="America/Bogota" />
         </div>
       </Card>

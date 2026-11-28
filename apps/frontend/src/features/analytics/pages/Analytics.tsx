@@ -19,7 +19,7 @@ import {
 } from '../../../components/charts';
 import { useAnalyticsStore } from '../../../stores/analyticsStore';
 import { useExpenseStore } from '../../../stores/expenseStore';
-import { formatCop, formatCurrency, formatDate } from '../../../utils/format';
+import { formatCurrency, formatDate } from '../../../utils/format';
 import {
   presetToRange,
   rangeContains,
@@ -153,7 +153,7 @@ export const Analytics: React.FC = () => {
         <Stat
           label="expenses"
           value={formatCurrency(totalExpenses)}
-          hint={`avg ${formatCop(totalExpenses / Math.max(1, monthsInRange))}/mo`}
+          hint={`avg ${formatCurrency(totalExpenses / Math.max(1, monthsInRange))}/mo`}
           accent="rose"
           icon={<TrendingDown size={16} />}
         />

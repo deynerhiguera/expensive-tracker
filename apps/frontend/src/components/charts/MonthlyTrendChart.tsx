@@ -8,7 +8,7 @@ import {
   Area,
   AreaChart,
 } from 'recharts';
-import { formatCurrency } from '../../utils/format';
+import { formatCompact, formatCurrency } from '../../utils/format';
 
 interface TrendPoint {
   month: string;
@@ -80,7 +80,7 @@ export const MonthlyTrendChart: React.FC<MonthlyTrendChartProps> = ({
           tick={{ fontSize: 10, fontFamily: 'JetBrains Mono', fill: '#71717a' }}
           tickLine={false}
           axisLine={false}
-          tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
+          tickFormatter={(v) => `$${formatCompact(v)}`}
         />
         <Tooltip content={<CustomTooltip />} />
         <Area
