@@ -122,14 +122,15 @@ export class DebtsService implements OnModuleInit {
         userId,
         name: "Slendy's loan",
         paymentDay: 4,
-        // Total 3,000,000 — two uneven payments already made, then a
-        // 3-month payoff of the remaining 2,134,000.
+        // Total 3,000,000 — three uneven payments already made, then a
+        // 3-month payoff of the remaining 1,422,667, ending November 2026.
         installments: [
           { period: '2026-06', amount: 214000, paid: true },
           { period: '2026-07', amount: 652000, paid: true },
-          { period: '2026-08', amount: 711333, paid: false },
-          { period: '2026-09', amount: 711333, paid: false },
-          { period: '2026-10', amount: 711334, paid: false },
+          { period: '2026-08', amount: 711333, paid: true },
+          { period: '2026-09', amount: 474222, paid: false },
+          { period: '2026-10', amount: 474222, paid: false },
+          { period: '2026-11', amount: 474223, paid: false },
         ],
       },
       {
